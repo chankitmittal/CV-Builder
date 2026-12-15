@@ -104,7 +104,7 @@
 
   function loadStore() {
     try {
-      var raw = global.localStorage.getItem(STORAGE_KEY);
+      var raw = global.sessionStorage.getItem(STORAGE_KEY);
       if (!raw) return createInitialStore();
       var parsed = JSON.parse(raw);
       if (!parsed || !Array.isArray(parsed.profiles) || !parsed.profiles.length) {
@@ -140,9 +140,9 @@
 
   function saveStore() {
     try {
-      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      global.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (err) {
-      console.warn('Could not save state to localStorage:', err);
+      console.warn('Could not save state to sessionStorage:', err);
     }
   }
 
