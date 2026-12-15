@@ -1,0 +1,18 @@
+# OS & Thumbnails
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & Temp files
+*.log
+*.tmp
+*.bak
+
+# Optional: uncomment if you don't want to track the bundled single-file output
+# dist/

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Builder</title>
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/templates.css" />
+  <style id="dynamicPageStyle">
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+  </style>
+  <style id="customTemplateStyle"></style>
+  <style id="studioCustomCssStyle"></style>
+</head>
+<body>
+  <!-- Top Application Toolbar -->
+  <header class="app-toolbar" role="banner">
+    <div class="toolbar-left">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">CV</span>
+        <div class="brand-text">
+          <h1>CV Builder</h1>
+          <span class="brand-sub">CV &amp; Cover Letter</span>
+        </div>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="profile-controls" title="Switch or manage saved CVs and Cover Letters">
+        <label for="profileSelect" class="sr-only">Active Document</label>
+        <select id="profileSelect" class="toolbar-select"></select>
+        <button type="button" id="btnManageProfiles" class="btn btn-secondary btn-sm" title="Create a new CV or Cover Letter, or manage saved documents">
+          + New / Manage
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar-center">
+      <button type="button" id="btnOpenTemplates" class="btn btn-secondary btn-sm" title="Browse or create templates">
+        <span class="btn-icon" aria-hidden="true">&#9638;</span>
+        <span>Template: <strong id="activeTemplateLabel">Classic ATS</strong></span>
+      </button>
+
+      <div class="segmented-control" role="group" aria-label="Paper size">
+        <button type="button" class="seg-btn active" data-paper="A4" id="btnPaperA4">A4</button>
+        <button type="button" class="seg-btn" data-paper="LETTER" id="btnPaperLetter">Letter</button>
+      </div>
+
+      <label class="toggle-chip" title="Automatically scale spacing and typography slightly to fit onto 1 page">
+        <input type="checkbox" id="chkAutoFit" />
+        <span>Auto-fit 1 page</span>
+      </label>
+
+      <div id="overflowMeter" class="overflow-meter is-ok" title="Estimated page usage relative to 1 page">
+        <span class="meter-dot"></span>
+        <span id="overflowMeterText">0% of 1 page</span>
+      </div>
+    </div>
+
+    <div class="toolbar-right">
+      <div class="data-menu-wrap">
+        <button type="button" id="btnDataMenu" class="btn btn-ghost btn-sm" title="Sample data, JSON Import & Export">
+          Data &#9662;
+        </button>
+        <div id="dataMenuDropdown" class="dropdown-menu hidden" role="menu">
+          <button type="button" id="btnLoadSample" class="dropdown-item" role="menuitem">Load Sample Content</button>
+          <button type="button" id="btnImportJson" class="dropdown-item" role="menuitem">Import JSON Backup...</button>
+          <button type="button" id="btnExportJson" class="dropdown-item" role="menuitem">Export JSON Backup</button>
+        </div>
+        <input type="file" id="fileImportJson" accept=".json,application/json" hidden />
+      </div>
+
+      <button type="button" id="btnPrintPdf" class="btn btn-primary btn-sm" title="Save document as a crisp vector PDF">
+        Save as PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Split-Screen Workspace -->
+  <main class="workspace">
+    <!-- Left Panel: Structured Editor & Customization Controls -->
+    <aside class="editor-pane" aria-label="Document Editor">
+      <div class="editor-tabs" role="tablist">
+        <button type="button" class="editor-tab active" data-tab="content" role="tab" aria-selected="true">
+          Content &amp; Sections
+        </button>
+        <button type="button" class="editor-tab" data-tab="design" role="tab" aria-selected="false">
+          Style &amp; Layout
+        </button>
+      </div>
+
+      <div id="editorContentPanel" class="editor-scroll" role="tabpanel">
+        <!-- Populated dynamically by js/editor.js -->
+      </div>
+
+      <div id="editorDesignPanel" class="editor-scroll hidden" role="tabpanel">
+        <!-- Populated dynamically by js/editor.js -->
+      </div>
+    </aside>
+
+    <!-- Right Panel: Live One-Page WYSIWYG Preview -->
+    <section class="preview-pane" aria-label="Live Document Preview">
+      <div class="preview-bar">
+        <div class="preview-hint">
+          Click any section on the page to jump directly to its editor fields
+        </div>
+        <div class="zoom-controls">
+          <button type="button" class="btn btn-ghost btn-xs" id="btnZoomOut" title="Zoom out">-</button>
+          <span id="zoomLabel" class="zoom-label">Fit</span>
+          <button type="button" class="btn btn-ghost btn-xs" id="btnZoomIn" title="Zoom in">+</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="btnZoomFit" title="Fit page to screen">Fit</button>
+        </div>
+      </div>
+
+      <div id="overflowBanner" class="overflow-banner hidden" role="status">
+        <span>
+          <strong>Exceeds 1 page:</strong> Your content is taller than a single <span id="bannerPaperName">A4</span> page.
+          Enable <strong>Auto-fit 1 page</strong> or trim a few lines so nothing gets clipped in PDF export.
+        </span>
+        <button type="button" id="btnQuickAutoFit" class="btn btn-warning btn-xs">Enable Auto-fit</button>
+      </div>
+
+      <div id="previewStage" class="preview-stage">
+        <div id="previewZoomBox" class="preview-zoom-box">
+          <div id="cvPage" class="cv-page" data-template="classic-ats" data-paper="A4">
+            <div id="cvScaleInner" class="cv-scale-inner">
+              <!-- Live document template rendered by js/preview.js -->
+            </div>
+            <div id="pageLimitLine" class="page-limit-line hidden" aria-hidden="true">
+              <span>1-Page Limit — Content below will be clipped in PDF</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Template Gallery Modal -->
+  <div id="templateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="templateModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="templateModalTitle">Choose a One-Page Template</h2>
+          <p class="modal-subtitle">Switch templates anytime — your content is preserved automatically.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="templateModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="templateFilterBar" class="template-filter-bar" role="group" aria-label="Filter templates">
+        <div class="template-filter-pills">
+          <button type="button" class="template-filter-btn active" data-tpl-filter="all">All Templates</button>
+          <button type="button" class="template-filter-btn" data-tpl-filter="single">ATS Single-Column</button>
+          <button type="button" class="template-filter-btn" data-tpl-filter="two-col">Two-Column</button>
+          <button type="button" class="template-filter-btn" data-tpl-filter="custom">My Custom Templates</button>
+        </div>
+        <button type="button" id="btnOpenCustomStudioFromGallery" class="btn btn-primary btn-xs">
+          + Custom / From Screenshot
+        </button>
+      </div>
+      <div id="templateGalleryGrid" class="template-gallery-grid">
+        <!-- Populated by js/app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Template Studio Modal -->
+  <div id="templateStudioModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="templateStudioTitle">
+    <div class="modal modal-xl">
+      <div class="modal-header">
+        <div>
+          <h2 id="templateStudioTitle">Custom Template Studio</h2>
+          <p class="modal-subtitle">Build a custom template from scratch or upload/paste a resume screenshot to auto-detect colors &amp; trace layout offline.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="templateStudioModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="studio-workspace">
+        <div id="studioControlsPane" class="studio-controls-pane">
+          <!-- Populated by js/template-studio.js -->
+        </div>
+        <div class="studio-preview-pane">
+          <div id="studioCompareBar" class="studio-compare-bar"></div>
+          <div class="studio-compare-body">
+            <div id="studioRefPane" class="studio-ref-pane hidden">
+              <div class="format-hint" style="margin-bottom:6px;">Click anywhere on screenshot to pick accent color</div>
+              <canvas id="studioRefCanvas" class="studio-ref-canvas"></canvas>
+            </div>
+            <div id="studioPreviewStage" class="studio-preview-stage"></div>
+          </div>
+        </div>
+      </div>
+      <div class="studio-footer">
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="templateStudioModal">Cancel</button>
+        <button type="button" id="btnStudioSaveTemplate" class="btn btn-primary btn-sm">Save &amp; Apply Template</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Documents / Profiles Manager Modal -->
+  <div id="profilesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profilesModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="profilesModalTitle">Manage Documents (CV &amp; Cover Letters)</h2>
+          <p class="modal-subtitle">All documents are saved offline in your browser.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="profilesModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="doc-create-box">
+          <div class="inline-form">
+            <select id="newDocTypeSelect" class="select" style="width:auto;min-width:130px;">
+              <option value="cv">Resume / CV</option>
+              <option value="cover-letter">Cover Letter</option>
+            </select>
+            <input type="text" id="newProfileNameInput" class="input" placeholder="Document name (e.g. Staff Engineer Application)" maxlength="60" />
+            <button type="button" id="btnCreateDocument" class="btn btn-primary btn-sm">+ Add</button>
+          </div>
+          <div id="copyBasicsRow" class="copy-basics-row hidden">
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkCopyBasicsFromCv" checked />
+              <span>Copy contact details from:</span>
+            </label>
+            <select id="copyBasicsSourceSelect" class="select" style="width:auto;max-width:200px;padding:4px 8px;font-size:12px;"></select>
+          </div>
+          <div class="doc-create-options">
+            <div class="doc-starter-group">
+              <span class="format-hint">Start with:</span>
+              <label class="radio-pill"><input type="radio" name="newDocStarter" value="sample" checked /><span>Sample Content</span></label>
+              <label class="radio-pill"><input type="radio" name="newDocStarter" value="blank" /><span>Blank</span></label>
+            </div>
+            <button type="button" id="btnDuplicateCurrentProfile" class="btn btn-secondary btn-xs">Duplicate Active</button>
+          </div>
+        </div>
+        <ul id="profilesList" class="profiles-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save as PDF Guidance Modal -->
+  <div id="printGuideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="printGuideTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="printGuideTitle">Save as Vector PDF</h2>
+          <p class="modal-subtitle">For the cleanest 1-page ATS-friendly PDF in Chrome:</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="printGuideModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body print-guide-body">
+        <ol class="guide-steps">
+          <li>Set <strong>Destination</strong> to <strong>Save as PDF</strong>.</li>
+          <li>Verify <strong>Paper size</strong> matches <strong id="printGuidePaper">A4</strong> and <strong>Margins</strong> is <strong>None</strong> (or Default).</li>
+          <li>Uncheck <strong>Headers and footers</strong> so URLs/dates do not appear.</li>
+          <li>Check <strong>Background graphics</strong> if your template uses colored banners or sidebars.</li>
+        </ol>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkSkipPrintGuide" />
+          <span>Don't show this tip again (open print dialog directly)</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="printGuideModal">Cancel</button>
+          <button type="button" id="btnProceedPrint" class="btn btn-primary btn-sm">Open Print / Save PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Classic defer scripts (no type="module") for 100% file:// offline compatibility -->
+  <script defer src="js/markdown.js"></script>
+  <script defer src="js/documents.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/templates.js"></script>
+  <script defer src="js/template-studio.js"></script>
+  <script defer src="js/editor.js"></script>
+  <script defer src="js/preview.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
