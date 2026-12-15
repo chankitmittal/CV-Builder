@@ -287,6 +287,8 @@
                 isCustom: Boolean(s.isCustom)
               };
               if (s.column === 'left' || s.column === 'right') item.column = s.column;
+              if (s.fontScale === 'sm' || s.fontScale === 'lg') item.fontScale = s.fontScale;
+              if (s.spacing === 'tight' || s.spacing === 'airy') item.spacing = s.spacing;
               return item;
             })
           : createDefaultSectionsMeta()

@@ -400,6 +400,22 @@
       '<label class="form-label">Section Heading</label>' +
       '<input class="input" type="text" data-section-title="' + md.escapeHtml(meta.id) + '" value="' + md.escapeHtml(meta.title) + '" />' +
       '</div>' +
+      '<div class="form-grid">' +
+      '<div class="form-field"><label class="form-label">Font Size</label><div class="segmented-control seg-full">' +
+      ['sm', 'md', 'lg'].map(function (sz) {
+        var cur = meta.fontScale || 'md';
+        var lbl = sz === 'sm' ? 'Small' : sz === 'lg' ? 'Large' : 'Normal';
+        return '<button type="button" class="seg-btn' + (cur === sz ? ' active' : '') + '" data-sec-style="' + md.escapeHtml(meta.id) + ':fontScale:' + sz + '">' + lbl + '</button>';
+      }).join('') +
+      '</div></div>' +
+      '<div class="form-field"><label class="form-label">Spacing</label><div class="segmented-control seg-full">' +
+      ['tight', 'normal', 'airy'].map(function (sp) {
+        var cur = meta.spacing || 'normal';
+        var lbl = sp === 'tight' ? 'Tight' : sp === 'airy' ? 'Airy' : 'Normal';
+        return '<button type="button" class="seg-btn' + (cur === sp ? ' active' : '') + '" data-sec-style="' + md.escapeHtml(meta.id) + ':spacing:' + sp + '">' + lbl + '</button>';
+      }).join('') +
+      '</div></div>' +
+      '</div>' +
       renderSectionEntriesHtml(meta, data) +
       '</div>' +
       '</article>'
@@ -766,6 +782,17 @@
         collapsedSections[cid] = !collapsedSections[cid];
         var card = btn.closest('.section-card');
         if (card) card.classList.toggle('is-collapsed', collapsedSections[cid]);
+        return;
+      }
+
+      if (btn.dataset.secStyle) {
+        var sParts = btn.dataset.secStyle.split(':');
+        store.updateActiveData(function (data) {
+          var meta = data.sectionsMeta.find(function (m) {
+            return m.id === sParts[0];
+          });
+          if (meta) meta[sParts[1]] = sParts[2];
+        }, 'structure');
         return;
       }
 

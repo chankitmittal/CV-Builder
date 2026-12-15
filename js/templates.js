@@ -517,11 +517,17 @@
     var bodyHtml = renderSectionBody(meta.id, data, options);
     if (!bodyHtml) return '';
     var opts = options || {};
+    var secAttrs =
+      'data-jump-section="' +
+      md.escapeHtml(meta.id) +
+      '"' +
+      (meta.fontScale === 'sm' || meta.fontScale === 'lg' ? ' data-sec-size="' + meta.fontScale + '"' : '') +
+      (meta.spacing === 'tight' || meta.spacing === 'airy' ? ' data-sec-gap="' + meta.spacing + '"' : '');
     if (opts.swissGrid) {
       return (
-        '<section class="cv-section cv-swiss-section" data-jump-section="' +
-        md.escapeHtml(meta.id) +
-        '">' +
+        '<section class="cv-section cv-swiss-section" ' +
+        secAttrs +
+        '>' +
         '<h2 class="cv-section-title">' +
         md.escapeHtml(meta.title) +
         '</h2>' +
@@ -532,9 +538,9 @@
       );
     }
     return (
-      '<section class="cv-section" data-jump-section="' +
-      md.escapeHtml(meta.id) +
-      '">' +
+      '<section class="cv-section" ' +
+      secAttrs +
+      '>' +
       '<h2 class="cv-section-title">' +
       md.escapeHtml(meta.title) +
       '</h2>' +

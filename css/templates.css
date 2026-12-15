@@ -225,6 +225,31 @@
   margin-bottom: 0;
 }
 
+.cv-section[data-sec-size="sm"] {
+  font-size: 0.9em;
+}
+.cv-section[data-sec-size="sm"] .cv-summary,
+.cv-section[data-sec-size="sm"] .cv-bullets,
+.cv-section[data-sec-size="sm"] .cv-skill-groups,
+.cv-section[data-sec-size="sm"] .cv-kv-list {
+  font-size: calc(8.4pt * var(--cv-font-scale));
+}
+.cv-section[data-sec-size="lg"] {
+  font-size: 1.1em;
+}
+.cv-section[data-sec-size="lg"] .cv-summary,
+.cv-section[data-sec-size="lg"] .cv-bullets,
+.cv-section[data-sec-size="lg"] .cv-skill-groups,
+.cv-section[data-sec-size="lg"] .cv-kv-list {
+  font-size: calc(10pt * var(--cv-font-scale));
+}
+.cv-section[data-sec-gap="tight"] {
+  margin-bottom: calc(var(--cv-section-gap) * 0.5);
+}
+.cv-section[data-sec-gap="airy"] {
+  margin-bottom: calc(var(--cv-section-gap) * 1.6);
+}
+
 .cv-section-title {
   margin: 0 0 6px;
   font-family: var(--cv-font-heading);
